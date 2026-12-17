@@ -22,9 +22,8 @@ export interface User {
 
 export interface FavoritePairs {
   _id: string;
-  userId: string;
-  date: string;
   base: string;
   quote: string;
-  rate: string;
+  rate?: number | null;
+  createdAt: string;
 }

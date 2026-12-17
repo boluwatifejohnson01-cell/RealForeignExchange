@@ -1,7 +1,10 @@
-import React from "react";
 import { IoMenu } from "react-icons/io5";
+import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-const Navbar: React.FC = () => {
+const Navbar = () => {
+  const { user, loading } = useAuth();
+
   return (
     <div className="w-93.75 sm:w-3xl md:w-360 h-full bg-[#0A0A0A] px-2 py-4 sm:px-4 md:px-4 flex items-center justify-between relative mx-auto">
       <div className="flex items-center gap-[6.15px]">
@@ -40,16 +43,51 @@ const Navbar: React.FC = () => {
           </div>
 
           <div className="flex flex-col gap-1 w-42 md:gap-2 md:w-70 sm:flex-row md:flex-row">
-            <button className="border border-[#9D9D9D] w-full flex items-center justify-center py-0.5 md:py-2 cursor-pointer group">
-              <p className="text-white text-[12px] md:text-[14px] group-hover:text-[#CEF739] transition-colors">
-                Login
-              </p>
-            </button>
-            <button className="bg-[#CEF739] w-full flex items-center justify-center py-0.5 md:py-2 hover:bg-[#4D6104] group cursor-pointer">
-              <p className="text-[#0A0A0A] text-[12px] group-hover:text-white md:text-[14px]">
-                Register
-              </p>
-            </button>
+            {user ? (
+              <>
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name}
+                    className="w-8 h-8 md:w-10 md:h-10 shrink-0 self-center rounded-full border-2 border-white object-cover"
+                  />
+                ) : (
+                  <div className="w-8 h-8 md:w-10 md:h-10 shrink-0 self-center rounded-full border-2 border-white flex items-center justify-center">
+                    <p className="text-white text-[12px] md:text-[14px] font-medium">
+                      {user.name?.slice(0, 2).toUpperCase()}
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  // onClick={handleLogout}
+                  className="border border-[#9D9D9D] w-full flex items-center justify-center py-0.5 md:py-2 cursor-pointer group"
+                >
+                  <p className="text-white text-[12px] md:text-[14px] group-hover:text-[#CEF739] transition-colors">
+                    Logout
+                  </p>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="border border-[#9D9D9D] w-full flex items-center justify-center py-0.5 md:py-2 cursor-pointer group"
+                >
+                  <p className="text-white text-[12px] md:text-[14px] group-hover:text-[#CEF739] transition-colors">
+                    Login
+                  </p>
+                </Link>
+                <Link
+                  to="/register"
+                  className="bg-[#CEF739] w-full flex items-center justify-center py-0.5 md:py-2 hover:bg-[#4D6104] group cursor-pointer"
+                >
+                  <p className="text-[#0A0A0A] text-[12px] group-hover:text-white md:text-[14px]">
+                    Register
+                  </p>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

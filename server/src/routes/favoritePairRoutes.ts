@@ -9,6 +9,9 @@ import {
 
 const router = express.Router();
 
+//protect all in this file
+router.use(protect);
+
 // Add Favorite Pair
 router.post("/favorites", protect, addFavoritePair);
 
@@ -19,6 +22,6 @@ router.get("/allfavorites", protect, getAllFavorites);
 router.delete("/favorites/:id", deleteFavoritePair);
 
 // Toggle Pair
-router.post("/favorites/toggle", toggleFavoritePair);
+router.post("/favorites/:id/toggle", toggleFavoritePair);
 
 export default router;

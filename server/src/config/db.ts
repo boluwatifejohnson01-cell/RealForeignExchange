@@ -6,11 +6,11 @@ dotenv.config();
 const connectDB = async () => {
   try {
     const connect = await mongoose.connect(
-      process.env.MONGOBD_CONNECTION_STRING as string,
+      process.env.MONGODB_CONNECTION_STRING as string,
     );
-    console.log(`MONGOBD CONNECTED SUCCESSFULLY : ${connect.connection.host}`);
+    console.log(`MONGODB CONNECTED SUCCESSFULLY : ${connect.connection.host}`);
   } catch (error) {
-    console.log("MONGOBD CONNECTION FAILED");
+    console.log("MONGODB CONNECTION FAILED");
   }
 };
 

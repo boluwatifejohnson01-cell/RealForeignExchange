@@ -59,3 +59,24 @@ export const convertAmount = async (
     converted: Number((amount * rate).toFixed(2)),
   };
 };
+
+// export const getExactRate = async (base: string) => {
+//   const cacheKey = `rates_${base}`;
+//   const cached = cache.get(cacheKey);
+//   if (cached) return cached;
+
+//   try {
+//     const response = await axios.post(`${BASE_URL}`, {
+//       params: { base },
+//     });
+
+//     console.log("Fetching from:", BASE_URL);
+
+//     const data = response.data;
+//     cache.set(cacheKey, data);
+//     return data;
+//   } catch (error) {
+//     console.error("Currency API error:", error);
+//     throw new Error("Failed to fetch exchange rates");
+//   }
+// };

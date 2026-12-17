@@ -6,7 +6,11 @@ import { AuthRequest, IJwtPayload } from "../types/indexServer";
 
 dotenv.config();
 
-export const protect = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const protect = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
   let token: string | undefined;
 
   // check  if authorization  header exist with  "Bearer"

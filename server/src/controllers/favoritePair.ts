@@ -109,7 +109,10 @@ export const addFavoritePair = async (
     });
 
     res.status(201).json({ data: { ...favorite.toObject(), rate } });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: "Pair is already a favorite" });
+    }
     next(error);
   }
 };
@@ -227,7 +230,10 @@ export const toggleFavoritePair = async (
     res
       .status(201)
       .json({ data: { ...favorite.toObject(), rate }, favorited: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ message: "Pair is already a favorite" });
+    }
     next(error);
   }
 };

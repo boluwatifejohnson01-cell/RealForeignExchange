@@ -4,10 +4,20 @@ import connectDB from "./config/db";
 import currencyRoutes from "./routes/currencyRoutes";
 import authRoutes from "./routes/authRoutes";
 import favoriteRoutes from "./routes/favoritePairRoutes";
+import cors from "cors";
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
+const PORT = 1500;
+
 const app = express();
+
+app.use(
+  cors({
+    origin: true,
+    credentials: true,
+  }),
+);
 
 app.use(express.json());
 
@@ -15,13 +25,16 @@ app.use("/api/currency", currencyRoutes);
 
 app.use("/api/auth", authRoutes);
 
-app.use("/api/favorites", favoriteRoutes);
-const PORT = 1500;
+app.use("/api/fav", favoriteRoutes);
+
+app.use((req, _res, next) => {
+  console.log(req.method, req.url);
+  next();
+});
 
 const startServer = async () => {
   try {
-    await connectDB;
-
+    await connectDB();
     app.listen(PORT, () => {
       console.log(`🚀Server is running on ${PORT}`);
     });
