@@ -1,7 +1,8 @@
 import axios from "axios";
 import { STORAGE_KEY } from "../constants";
 
-const BASE_URL = import.meta.env.VITE_BASE_URL || "http://localhost:1500/api";
+const BASE_URL =
+  import.meta.env.VITE_BASE_URL || "https://realforeignexchange-4.onrender.com";
 
 const api = axios.create({
   baseURL: BASE_URL,
