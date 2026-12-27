@@ -4,6 +4,8 @@ import { FaStar } from "react-icons/fa6";
 import { useCurrency } from "../context/CurrencyContext";
 import { LuChevronDown } from "react-icons/lu";
 import { Link } from "react-router-dom";
+import { useFavorite } from "@/context/FavoriteContext";
+import FavoriteButton from "./favourite-button";
 
 interface CurrencyDropdownProps {
   value: string;
@@ -77,7 +79,23 @@ const CurrencyDropdown: React.FC<CurrencyDropdownProps> = ({
   );
 };
 
-const CURRENCIES = ["USD", "EUR", "GBP", "NGN", "JPY", "CAD", "AUD"];
+const CURRENCIES = [
+  "USD",
+  "EUR",
+  "GBP",
+  "NGN",
+  "JPY",
+  "CAD",
+  "AUD",
+  "AED",
+  "SAR",
+  "KES",
+  "NZD",
+  "SGD",
+  "BRL",
+  "TRY",
+  "MXN",
+];
 
 interface RateProps {
   sendCurrency: string;
@@ -85,13 +103,16 @@ interface RateProps {
   receiveCurrency: string;
   setReceiveCurrency: (currency: string) => void;
 }
+
 const Rate: React.FC<RateProps> = ({
   sendCurrency,
   setSendCurrency,
   receiveCurrency,
   setReceiveCurrency,
 }) => {
-  const { convertAmount, loading } = useCurrency();
+  const { convertAmount } = useCurrency();
+  const { favorite, addFavorite, togglePair, deleteFavoritePair } =
+    useFavorite();
 
   const [sendAmount, setSendAmount] = useState<string>("");
   const [receiveAmount, setReceiveAmount] = useState<string>("");
@@ -151,6 +172,12 @@ const Rate: React.FC<RateProps> = ({
     setReceiveCurrency(sendCurrency);
     setSendAmount(receiveAmount);
   };
+
+  const currentFavorite = favorite?.find(
+    (f) => f.base === sendCurrency && f.quote === receiveCurrency,
+  );
+
+  const isFavorite = addFavorite(sendCurrency, receiveCurrency);
 
   return (
     <div className="w-93.75 md:w-300 flex flex-col mx-auto items-start mt-6 py-3 px-2">
@@ -222,15 +249,16 @@ const Rate: React.FC<RateProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to=""
-              className="w-29.25 h-8 bg-[#CEF739] rounded-lg flex items-center justify-center gap-2 hover:cursor-pointer hover:scale-105"
+            <button
+              type="button"
+              onClick={() => {
+                togglePair(sendCurrency, receiveCurrency);
+              }}
+              className="w-29.25 h-8 bg-[#CEF739] rounded-lg flex items-center justify-center gap-2 cursor-pointer text-[12px] font-medium text-[#0A0A0A]"
             >
-              <FaStar className="text-[12px] font-normal text-[#0A0A0A]" />
-              <h3 className="text-[12px] font-medium text-[#0A0A0A]">
-                FAVORITE
-              </h3>
-            </Link>
+              <FaStar />
+              {isFavorite ? "FAVORITED" : "FAVORITE"}
+            </button>
             <Link
               to=""
               className="w-33 md:w-33 h-8 bg-transparent border border-[#CEF739]  rounded-lg flex items-center justify-center gap-2 hover:cursor-pointer hover:scale-105"

@@ -5,32 +5,40 @@ import { useFavorite } from "../context/FavoriteContext";
 
 // code -> display name + country code for the flag image
 const CURRENCIES: Record<string, { name: string; country: string }> = {
-  GBP: { name: "British Pound", country: "gb" },
-  JPY: { name: "Japanese Yen", country: "jp" },
-  CHF: { name: "Swiss Franc", country: "ch" },
-  CAD: { name: "Canadian Dollar", country: "ca" },
-  AUD: { name: "Australian Dollar", country: "au" },
-  INR: { name: "Indian Rupee", country: "in" },
-  CNY: { name: "Chinese Yuan", country: "cn" },
-  BDT: { name: "Bangladeshi Taka", country: "bd" },
   USD: { name: "US Dollar", country: "us" },
   EUR: { name: "Euro", country: "eu" },
+  GBP: { name: "British Pound", country: "gb" },
   NGN: { name: "Nigerian Naira", country: "ng" },
+  JPY: { name: "Japanese Yen", country: "jp" },
+  CAD: { name: "Canadian Dollar", country: "ca" },
+  AUD: { name: "Australian Dollar", country: "au" },
+  AED: { name: "UAE Dirham", country: "ae" },
+  SAR: { name: "Saudi Riyal", country: "sa" },
+  KES: { name: "Kenyan Shilling", country: "ke" },
+  NZD: { name: "New Zealand Dollar", country: "nz" },
+  SGD: { name: "Singapore Dollar", country: "sg" },
+  BRL: { name: "Brazilian Real", country: "br" },
+  TRY: { name: "Turkish Lira", country: "tr" },
+  MXN: { name: "Mexican Peso", country: "mx" },
 };
 
 // the order the rows appear in
 const LIST = [
-  "GBP",
-  "JPY",
-  "CHF",
-  "CAD",
-  "AUD",
-  "INR",
-  "CNY",
-  "BDT",
   "USD",
   "EUR",
+  "GBP",
   "NGN",
+  "JPY",
+  "CAD",
+  "AUD",
+  "AED",
+  "SAR",
+  "KES",
+  "NZD",
+  "SGD",
+  "BRL",
+  "TRY",
+  "MXN",
 ];
 
 const fmtMoney = (n: number) =>
@@ -42,7 +50,7 @@ const fmtRate = (n: number) => Number(n.toPrecision(5)).toString();
 
 export default function Compare() {
   const { from } = useOutletContext<{ from: string; to: string }>();
-  const { isFavorite, togglePair } = useFavorite();
+  const { addFavorite, togglePair } = useFavorite();
 
   const [amount, setAmount] = useState("1000");
   const [rates, setRates] = useState<Record<string, number>>({});
@@ -88,9 +96,9 @@ export default function Compare() {
   return (
     <div className="w-93.75 md:w-259 mx-auto mt-4 bg-[#171719] rounded-2xl p-4 border border-white/10">
       {/* header */}
-      
+
       <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2 text-[12px] tracking-[1px]">
+        <div className="flex items-center gap-2 text-[15px] font-bold tracking-[1px]">
           <span className="text-[#8a8a8d]">MULTI-CURRENCY</span>
           <input
             type="number"
@@ -118,14 +126,14 @@ export default function Compare() {
         <ul className="flex flex-col gap-3">
           {available.map(({ code, rate }) => {
             const info = CURRENCIES[code];
-            const favorited = isFavorite(from, code);
+            const favorited = addFavorite(from, code);
 
             return (
               <li
                 key={code}
                 className="flex items-center justify-between bg-[#202022] border border-white/10 rounded-xl px-4 py-3"
               >
-                <div className="flex items-center gap-3 cursor-pointe">
+                <div className="flex items-center gap-3 cursor-pointer">
                   <img
                     src={`https://flagcdn.com/w40/${info.country}.png`}
                     alt={`${code} flag`}

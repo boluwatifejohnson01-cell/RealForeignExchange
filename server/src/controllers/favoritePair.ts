@@ -2,13 +2,10 @@ import { Request, Response, NextFunction } from "express";
 import { Types } from "mongoose";
 import FavoritePairs from "../models/favoritePairModel"; // adjust path to your actual model file
 import { getExchangeRate } from "./currencyController"; // adjust path to your actual controller file
+import { AuthRequest } from "../types/indexServer";
 
 // Matches exactly 3 uppercase (or lowercase) letters, e.g. "USD", "EUR"
 const CURRENCY_CODE_RE = /^[A-Za-z]{3}$/;
-
-interface AuthenticatedRequest extends Request {
-  user?: { _id: string };
-}
 
 interface RateEntry {
   quote: string;
@@ -19,7 +16,7 @@ interface HttpError extends Error {
   statusCode?: number;
 }
 
-const getUserId = (req: AuthenticatedRequest): string => {
+const getUserId = (req: AuthRequest) => {
   const userId = req.user?._id;
   if (!userId) {
     throw Object.assign(new Error("Unauthorized"), { statusCode: 401 });
@@ -38,6 +35,8 @@ const validatePairInput = (body: any) => {
   }
 
   if (
+    typeof baseCurrency !== "string" ||
+    typeof quoteCurrency !== "string" ||
     !CURRENCY_CODE_RE.test(baseCurrency) ||
     !CURRENCY_CODE_RE.test(quoteCurrency)
   ) {
@@ -64,9 +63,11 @@ const validatePairExist = async (
   base: string,
   quote: string,
 ): Promise<number> => {
-  const data = await getExchangeRate(base);
-
-  if (!data) {
+  let data;
+  try {
+    data = await getExchangeRate(base);
+  } catch (error) {
+    console.error(`Failed to fetch rates for base ${base}:`, error);
     throw Object.assign(
       new Error("Currency service is unavailable, please try again later"),
       { statusCode: 502 },
@@ -93,7 +94,7 @@ const validatePairExist = async (
 
 // Create a Favorite Pair
 export const addFavoritePair = async (
-  req: AuthenticatedRequest,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {
@@ -122,7 +123,7 @@ export const addFavoritePair = async (
 // Favorites are grouped by base currency so we hit getExchangeRate (and its
 // cache) once per base instead of once per favorite.
 export const getAllFavorites = async (
-  req: AuthenticatedRequest,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {
@@ -172,7 +173,7 @@ export const getAllFavorites = async (
 
 // Delete Favorite
 export const deleteFavoritePair = async (
-  req: AuthenticatedRequest,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {
@@ -187,7 +188,7 @@ export const deleteFavoritePair = async (
     const deleted = await FavoritePairs.findOneAndDelete({ _id: id, userId });
 
     if (!deleted) {
-      return res.status(400).json({ message: "Favorite Pairs not found" });
+      return res.status(404).json({ message: "Favorite Pairs not found" });
     }
 
     res.status(204).send();
@@ -200,7 +201,7 @@ export const deleteFavoritePair = async (
 // Body: { baseCurrency: string, quoteCurrency: string }
 // Adds the pair (validated + rate returned) if not favorited, removes it if it is.
 export const toggleFavoritePair = async (
-  req: AuthenticatedRequest,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {

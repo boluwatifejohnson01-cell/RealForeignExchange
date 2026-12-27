@@ -22,6 +22,6 @@ router.get("/allfavorites", protect, getAllFavorites);
 router.delete("/favorites/:id", deleteFavoritePair);
 
 // Toggle Pair
-router.post("/favorites/:id/toggle", toggleFavoritePair);
+router.post("/favorites/toggle", toggleFavoritePair);
 
 export default router;

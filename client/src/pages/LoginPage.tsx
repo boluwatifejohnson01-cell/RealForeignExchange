@@ -85,16 +85,16 @@ const LoginPage: React.FC = () => {
                 className=" w-90 md:w-200 px-4 py-2 placeholder:text-[15px] placeholder:text-gray-500 placeholder:font-normal"
               />
               <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-black/30 hover:text-[#CEF739] transition-colors"
-                  tabIndex={-1}
-                >
-                  {showPassword ? (
-                    <FiEyeOff className="text-base" />
-                  ) : (
-                    <FiEye className="text-base" />
-                  )}
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="text-black/30 hover:text-[#CEF739] transition-colors"
+                tabIndex={-1}
+              >
+                {showPassword ? (
+                  <FiEyeOff className="text-base" />
+                ) : (
+                  <FiEye className="text-base" />
+                )}
               </button>
             </div>
           </div>
@@ -119,9 +119,12 @@ const LoginPage: React.FC = () => {
             </Link>
           </p>
 
-          <p className="text-[14px] font-normal text-black cursor-pointer hover:text-[#CEF739]">
+          <Link
+            to="/"
+            className="text-[14px] font-normal text-black cursor-pointer hover:text-[#CEF739]"
+          >
             Home ←
-          </p>
+          </Link>
         </div>
       </div>
     </div>

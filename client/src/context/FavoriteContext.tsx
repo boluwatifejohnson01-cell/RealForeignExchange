@@ -5,6 +5,7 @@ import React, {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import type { FavoritePairs } from "../types";
@@ -15,7 +16,7 @@ import { useAuth } from "./AuthContext";
 interface FavoriteContextType {
   favorite: FavoritePairs[];
   loading: boolean;
-  isFavorite: (base: string, quote: string) => boolean;
+  addFavorite: (base: string, quote: string) => boolean;
   togglePair: (base: string, quote: string) => Promise<void>;
   deleteFavoritePair: (id: string) => Promise<void>;
   getAllFavorite: () => Promise<void>;
@@ -31,21 +32,25 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
   const { user } = useAuth();
   const [favorite, setFavorite] = useState<FavoritePairs[]>([]);
   const [loading, setLoading] = useState(true);
+  const requestId = useRef(0);
+  const pending = useRef(new Set<string>());
 
   const getAllFavorite = useCallback(async () => {
+    const id = ++requestId.current;
     try {
       const res = await api.get<{ data: FavoritePairs[] }>("/fav/allfavorites");
-      setFavorite(res.data.data); // note the double .data
+      if (id === requestId.current) setFavorite(res.data.data); // note the double .data
     } catch {
-      setFavorite([]);
+      if (id === requestId.current) toast.error("Unable to load favorites");
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
+    setFavorite([]); // never show the previous user's list
     if (!user) {
-      setFavorite([]);
+      requestId.current++; // ignore any request still in flight
       setLoading(false);
       return;
     }
@@ -53,7 +58,7 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
     getAllFavorite();
   }, [user, getAllFavorite]);
 
-  const isFavorite = useCallback(
+  const addFavorite = useCallback(
     (base: string, quote: string) =>
       favorite.some((f) => f.base === base && f.quote === quote),
     [favorite],
@@ -66,6 +71,11 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
         toast.error("Log in to save favorites");
         return;
       }
+
+      const key = `${base}/${quote}`;
+      if (pending.current.has(key)) return; // already saving this pair
+      pending.current.add(key);
+
       try {
         const res = await api.post<{
           data: FavoritePairs | null;
@@ -90,6 +100,8 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
           return;
         }
         toast.error(e.response?.data?.message || "Unable to update Favorite");
+      } finally {
+        pending.current.delete(key);
       }
     },
     [user, getAllFavorite],
@@ -110,7 +122,7 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
     () => ({
       favorite,
       loading,
-      isFavorite,
+      addFavorite,
       togglePair,
       deleteFavoritePair,
       getAllFavorite,
@@ -118,7 +130,7 @@ export const FavoriteProvider: React.FC<{ children: ReactNode }> = ({
     [
       favorite,
       loading,
-      isFavorite,
+      addFavorite,
       togglePair,
       deleteFavoritePair,
       getAllFavorite,

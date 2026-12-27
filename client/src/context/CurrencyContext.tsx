@@ -9,12 +9,11 @@ import {
 import type { CurrencyPair } from "../types";
 import api from "../services/api";
 import toast from "react-hot-toast";
-import { data } from "react-router-dom";
 
 interface CurrencyContextType {
   currency: CurrencyPair[];
   loading: boolean;
-  getExchangeRate: (base: string) => Promise<void>;
+  getExchangeRate: (base: string) => Promise<CurrencyPair[] | undefined>;
   convertAmount: (
     from: string,
     to: string,
@@ -54,28 +53,29 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
     fetchCurrency();
   }, []);
 
-  const getExchangeRate = async (base: string): Promise<any> => {
-    try {
-      const { data } = await api.get("/currency/rates", { params: { base } });
-
-      setCurrency(data);
-
-      toast.success(`Welcome to ${data} Rates`);
-      return data;
-    } catch (error: any) {
-      const message =
-        error.response?.data?.message || `Unable to load ${data} rates`;
-      toast.error(message);
-      return undefined;
-    }
-  };
+  const getExchangeRate = useCallback(
+    async (base: string): Promise<CurrencyPair[] | undefined> => {
+      try {
+        const { data } = await api.get<CurrencyPair[]>("/currency/rates", {
+          params: { base },
+        });
+        setCurrency(data);
+        return data;
+      } catch (error: any) {
+        const message =
+          error.response?.data?.message || `Unable to load ${base} rates`;
+        toast.error(message, { id: "rates-error" });
+        return undefined;
+      }
+    },
+    [],
+  );
 
   const convertAmount = useCallback(
     async (
       from: string,
       to: string,
       amount: number,
-      converted: number,
     ): Promise<number | undefined> => {
       try {
         const { data } = await api.post<{ converted: number }>(
@@ -84,7 +84,6 @@ export const CurrencyProvider: React.FC<CurrencyProviderProps> = ({
             from,
             to,
             amount,
-            converted,
           },
         );
 
