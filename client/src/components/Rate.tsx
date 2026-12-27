@@ -5,7 +5,6 @@ import { useCurrency } from "../context/CurrencyContext";
 import { LuChevronDown } from "react-icons/lu";
 import { Link } from "react-router-dom";
 import { useFavorite } from "@/context/FavoriteContext";
-import FavoriteButton from "./favourite-button";
 
 interface CurrencyDropdownProps {
   value: string;
@@ -58,7 +57,7 @@ const CurrencyDropdown: React.FC<CurrencyDropdownProps> = ({
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-28 bg-[#171719] border border-white/10 rounded-lg shadow-lg z-10 max-h-48 overflow-y-auto z-20">
+        <div className="absolute right-0 mt-2 w-28 bg-[#171719] border border-white/10 rounded-lg shadow-lg z-10 max-h-48 overflow-y-auto">
           {currencies.map((currency) => (
             <button
               key={currency}
@@ -111,8 +110,7 @@ const Rate: React.FC<RateProps> = ({
   setReceiveCurrency,
 }) => {
   const { convertAmount } = useCurrency();
-  const { favorite, addFavorite, togglePair, deleteFavoritePair } =
-    useFavorite();
+  const { addFavorite, togglePair } = useFavorite();
 
   const [sendAmount, setSendAmount] = useState<string>("");
   const [receiveAmount, setReceiveAmount] = useState<string>("");
@@ -172,10 +170,6 @@ const Rate: React.FC<RateProps> = ({
     setReceiveCurrency(sendCurrency);
     setSendAmount(receiveAmount);
   };
-
-  const currentFavorite = favorite?.find(
-    (f) => f.base === sendCurrency && f.quote === receiveCurrency,
-  );
 
   const isFavorite = addFavorite(sendCurrency, receiveCurrency);
 

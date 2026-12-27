@@ -6,7 +6,6 @@ import { AuthProvider } from "./context/AuthContext";
 import { FavoriteProvider } from "./context/FavoriteContext";
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
-import ProtectedRoute from "./components/protected_route";
 import History from "./components/History";
 import Favorites from "./components/Favorites";
 import Compare from "./components/Compare";
