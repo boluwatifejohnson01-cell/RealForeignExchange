@@ -14,7 +14,10 @@ const app = express();
 
 app.use(
   cors({
-    origin: "https://real-foreign-exchange-dv17-bij5g5zge-akannii3.vercel.app/",
+    origin: [
+      "https://real-foreign-exchange-dv17.vercel.app",
+      "http://localhost:5173",
+    ],
     credentials: true,
   }),
 );
