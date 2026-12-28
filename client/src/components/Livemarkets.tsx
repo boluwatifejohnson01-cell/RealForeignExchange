@@ -92,36 +92,43 @@ const Livemarkets: React.FC = () => {
         <p className="text-[12px] font-medium">LIVE MARKETS</p>
       </div>
 
-      <div className="mt-10 flex gap-2 w-full overflow-hidden">
-        {currencyPairs.map((pair) => {
-          const data = pairData[pair];
+      <div className="ticker mt-10 flex w-full overflow-hidden">
+        {[0, 1].map((copy) => (
+          <div
+            key={copy}
+            className="marquee flex shrink-0 min-w-full justify-around"
+          >
+            {currencyPairs.map((pair) => {
+              const data = pairData[pair];
 
-          return (
-            <div
-              key={pair}
-              className="flex justify-between gap-3 items-center w-full px-2 py-1"
-            >
-              <p className="text-[14px] font-medium text-white">{pair}</p>
-              <p className="text-[14px] text-white">
-                {loading || !data?.rate
-                  ? "..."
-                  : data.rate.toLocaleString(undefined, {
-                      maximumFractionDigits: 4,
-                    })}
-              </p>
-              <div
-                className={`flex items-center shrink-0 ${data?.isPositive ? "text-green-500" : "text-red-500"}`}
-              >
-                {data && (
-                  <>
-                    {data.isPositive ? "▲" : "▼"}{" "}
-                    {Math.abs(data.percentChange).toFixed(2)}%
-                  </>
-                )}
-              </div>
-            </div>
-          );
-        })}
+              return (
+                <div
+                  key={pair}
+                  className="flex shrink-0 items-center gap-3 px-4 py-1"
+                >
+                  <p className="text-[14px] font-medium text-white">{pair}</p>
+                  <p className="text-[14px] text-white">
+                    {data?.rate
+                      ? data.rate.toLocaleString(undefined, {
+                          maximumFractionDigits: 4,
+                        })
+                      : "..."}
+                  </p>
+                  {data && (
+                    <span
+                      className={
+                        data.isPositive ? "text-green-500" : "text-red-500"
+                      }
+                    >
+                      {data.isPositive ? "▲" : "▼"}{" "}
+                      {Math.abs(data.percentChange).toFixed(2)}%
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </div>
     </div>
   );
