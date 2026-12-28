@@ -15,7 +15,7 @@ interface PairData {
 }
 
 const Livemarkets: React.FC = () => {
-  const { getExchangeRate, loading } = useCurrency();
+  const { getExchangeRate } = useCurrency();
 
   const [pairData, setPairData] = useState<Record<string, PairData>>({});
 
