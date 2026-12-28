@@ -87,7 +87,7 @@ const Livemarkets: React.FC = () => {
 
   return (
     <div className="mx-auto w-93.75 md:w-360 flex flex-col items-start mt-2 px-2 relative">
-      <div className="bg-[#CEF739] w-27 h-8.5 absolute bottom-0 flex items-center justify-center gap-0.5 left-0">
+      <div className="bg-[#CEF739] w-27 h-8.5 z-30 absolute bottom-0 flex items-center justify-center gap-0.5 left-0">
         <span className="w-2.5 h-2.5 bg-black rounded-full" />
         <p className="text-[12px] font-medium">LIVE MARKETS</p>
       </div>
